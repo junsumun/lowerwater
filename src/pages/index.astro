@@ -1,0 +1,116 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import teamPhoto from '../assets/team/team_member1.jpeg';
+import { properties, propertyPath } from '../data/properties';
+import { hero, site } from '../data/site';
+
+const cardSizes = '(max-width: 600px) 90vw, (max-width: 1023px) 45vw, 350px';
+const upTo = (width: number) => [360, 540, 720, 1080].filter(w => w < width).concat(Math.min(width, 1440));
+
+const organization = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: site.name,
+    alternateName: ['Lower Water Investments', 'Lower Water'],
+    url: 'https://lowerwater.ca',
+    email: site.email,
+    founder: { '@type': 'Person', name: site.founder, jobTitle: 'President' },
+    address: {
+        '@type': 'PostalAddress',
+        streetAddress: '88 Colgate Avenue Unit PH-11',
+        addressLocality: 'Toronto',
+        addressRegion: 'Ontario',
+        postalCode: 'M4M 0A6',
+        addressCountry: 'CA',
+    },
+    description:
+        'Lower Water Investments Inc. is a Toronto-based real estate investment firm that prioritizes deep, empathetic understanding in every investment decision.',
+    foundingLocation: { '@type': 'Place', name: 'Toronto, Ontario, Canada' },
+};
+const website = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: site.shortName,
+    alternateName: 'Lower Water',
+    url: 'https://lowerwater.ca',
+};
+---
+
+<Base
+    title="Lower Water Investments Inc. | Real Estate Investment Firm - Toronto"
+    description="Lower Water Investments Inc. is a boutique investment firm that focuses on acquiring and managing commercial properties in Toronto."
+    keywords="Lower Water, Lower Water Investments, Lower Water Investments Inc., Junsu Mun, real estate investment, Toronto real estate, commercial property investment, Queen Street Toronto"
+    path="/"
+    home
+    skipTo="philosophy"
+>
+    <Fragment slot="head">
+        <script is:inline type="application/ld+json" set:html={JSON.stringify(organization)} />
+        <script is:inline type="application/ld+json" set:html={JSON.stringify(website)} />
+    </Fragment>
+
+    <section id="philosophy" class="hero">
+        <div class="container">
+            <h2 class="hero-title">{hero.word} <span class="hero-pronunciation">{hero.pronunciation}</span></h2>
+            <p class="hero-meaning">{hero.meaning}</p>
+            <div class="hero-message">
+                <p class="hero-subtitle lang-content lang-en active">{hero.en}</p>
+                <p class="hero-subtitle lang-content lang-ko">{hero.ko}</p>
+            </div>
+            <div class="language-toggle">
+                <button class="lang-btn active" data-lang="en" aria-label="Switch to English">en</button>
+                <span class="lang-separator">/</span>
+                <button class="lang-btn" data-lang="ko" aria-label="Switch to Korean">ko</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="portfolio" class="portfolio">
+        <div class="container">
+            <h2 class="section-title">Portfolio</h2>
+            <div class="portfolio-properties">
+                {properties.map(property => (
+                    <a href={propertyPath(property)} class="portfolio-property-link">
+                        <div class="portfolio-property">
+                            <div class="portfolio-image">
+                                <Image src={property.photos[0].src} alt={property.photos[0].alt} class="portfolio-photo" widths={upTo(property.photos[0].src.width)} sizes={cardSizes} quality="high" />
+                            </div>
+                            <div class="property-info">
+                                <h3 class="property-address">{property.address}</h3>
+                            </div>
+                        </div>
+                    </a>
+                ))}
+            </div>
+        </div>
+    </section>
+
+    <section id="team" class="team">
+        <div class="container">
+            <h2 class="section-title">Team</h2>
+            <div class="team-members">
+                <div class="team-member">
+                    <Image src={teamPhoto} alt="Junsu Mun" class="team-member-photo" widths={upTo(teamPhoto.width)} sizes={cardSizes} quality="high" />
+                    <h3 class="team-member-name">Junsu Mun</h3>
+                    <p class="team-member-role">President</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="contact">
+        <div class="container">
+            <h2 class="section-title">Contact</h2>
+            <div class="contact-content">
+                <div class="contact-info">
+                    <p>Lower Water Investments Inc.</p>
+                    <p>88 Colgate Avenue Unit PH-11</p>
+                    <p>Toronto, Ontario</p>
+                    <p>M4M 0A6</p>
+                    <p class="contact-email">General Inquiries: <a href={`mailto:${site.email}`}>{site.email}</a></p>
+                </div>
+            </div>
+        </div>
+    </section>
+</Base>

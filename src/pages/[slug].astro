@@ -1,0 +1,79 @@
+---
+import Base from '../layouts/Base.astro';
+import PropertySlider from '../components/PropertySlider.astro';
+import { properties, propertyPath } from '../data/properties';
+
+export const getStaticPaths = () =>
+    properties.map((property, index) => ({
+        params: { slug: property.slug },
+        props: { property, next: properties[(index + 1) % properties.length]! },
+    }));
+
+const { property, next } = Astro.props;
+const { address, purchased, tenants } = property;
+const tenantNames = property.featureTenants ? tenants.map(tenant => tenant.name) : [];
+const summary =
+    `${address}, Toronto - a commercial property in the Lower Water Investments Inc. portfolio` +
+    (tenantNames.length ? ` featuring ${tenantNames.join(' and ')}` : '');
+const facts = [
+    ['Purchased', purchased],
+    ['Size', property.size],
+    ['Type', property.type],
+];
+const mapUrl = `https://www.google.com/maps/search/?api=1&query=${address.replaceAll(' ', '+')},+Toronto,+Ontario`;
+const keywords = [
+    address,
+    'Lower Water Investments',
+    'Junsu Mun',
+    'Toronto commercial property',
+    `${address.replace(/^\d+ /, '')} real estate`,
+    ...tenantNames,
+].join(', ');
+---
+
+<Base
+    title={`${address}, Toronto | Lower Water Investments Inc.`}
+    description={`${summary}. Acquired in ${purchased} by Junsu Mun's real estate investment firm.`}
+    socialDescription={tenantNames.length ? `${summary}.` : `${summary}. Acquired in ${purchased}.`}
+    keywords={keywords}
+    path={propertyPath(property)}
+    shareImage={property.shareImage ? { path: property.shareImage, alt: `${address}, Toronto` } : undefined}
+    skipTo="property-details"
+>
+    <section id="property-details" class="property-detail">
+        <div class="container">
+            <a href="/#portfolio" class="back-link">← Back to Portfolio</a>
+            <a href={mapUrl} target="_blank" rel="noopener noreferrer" class="property-map-link" aria-label={`${address}, Toronto, Ontario: open in Google Maps (new tab)`}>
+                <h2 class="property-title">{address}</h2>
+                <p class="property-subtitle">Toronto, Ontario <span class="property-map-arrow" aria-hidden="true">↗</span></p>
+            </a>
+            <PropertySlider photos={property.photos} />
+            <dl class="property-facts">
+                {facts.map(([label, value]) => (
+                    <div class="property-fact">
+                        <dt>{label}</dt>
+                        <dd>{value}</dd>
+                    </div>
+                ))}
+            </dl>
+            <div class="property-tenant-section">
+                <h3 class="property-tenant-heading">Tenants</h3>
+                <ul class="property-tenant-list">
+                    {tenants.map(({ name, url }) => (
+                        <li>
+                            <a href={url} target="_blank" rel="noopener noreferrer" class="property-tenant-link" aria-label={`${name} ${url.includes('instagram.com') ? 'on Instagram' : 'website'} (new tab)`}>
+                                <span>{name}</span>
+                                <span class="property-tenant-arrow" aria-hidden="true">↗</span>
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+            <a href={propertyPath(next)} class="next-property">
+                <span class="next-property-label">Next property</span>
+                <span class="next-property-address">{next.address}</span>
+                <span class="next-property-arrow" aria-hidden="true">→</span>
+            </a>
+        </div>
+    </section>
+</Base>

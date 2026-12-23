@@ -1,0 +1,37 @@
+---
+import { sections } from '../data/site';
+
+interface Props {
+    /** On the homepage the links scroll; elsewhere they lead back to it */
+    home?: boolean;
+}
+
+const { home = false } = Astro.props;
+const links = sections.map(id => ({
+    id,
+    href: home ? `#${id}` : `/#${id}`,
+    current: !home && id === 'portfolio' ? ('true' as const) : undefined,
+}));
+---
+
+<nav class="navbar" transition:name="navbar" transition:animate="none">
+    <div class="container">
+        <div class="nav-brand">
+            {home ? <h1>lower water</h1> : <a href="/" class="nav-home"><h1>lower water</h1></a>}
+        </div>
+        <button class="hamburger" aria-label="Toggle menu" aria-expanded="false">
+            <span class="hamburger-line"></span>
+            <span class="hamburger-line"></span>
+        </button>
+        <ul class="nav-menu">
+            {links.map(link => <li><a href={link.href} aria-current={link.current}>{link.id}</a></li>)}
+        </ul>
+    </div>
+</nav>
+<div class="mobile-menu-overlay">
+    <div class="mobile-menu">
+        <ul class="mobile-nav-menu">
+            {links.map(link => <li><a href={link.href} aria-current={link.current}>{link.id}</a></li>)}
+        </ul>
+    </div>
+</div>

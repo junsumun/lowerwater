@@ -1,0 +1,97 @@
+---
+import '@fontsource-variable/inter/index.css';
+import '../styles/global.css';
+import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import { ClientRouter } from 'astro:transitions';
+import Navbar from '../components/Navbar.astro';
+import { koreanFontUrl } from '../data/korean-font';
+import { site } from '../data/site';
+
+interface Props {
+    title: string;
+    description: string;
+    /** Shorter description for shared links */
+    socialDescription?: string;
+    keywords: string;
+    path: string;
+    shareImage?: { path: string; alt: string };
+    home?: boolean;
+    skipTo: string;
+}
+
+const { title, description, socialDescription = description, keywords, path, shareImage, home, skipTo } = Astro.props;
+const url = new URL(path, Astro.site).href;
+const image = shareImage && new URL(shareImage.path, Astro.site).href;
+const koreanFont = await koreanFontUrl;
+const koreanFontFace = `@font-face{font-family:'Pretendard Subset';font-weight:300;font-display:swap;src:url(${koreanFont}) format('woff2')}`;
+---
+
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>{title}</title>
+        <meta name="description" content={description} />
+        <meta name="keywords" content={keywords} />
+        <meta name="author" content={site.founder} />
+        <meta name="robots" content="index, follow" />
+        <link rel="canonical" href={url} />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+        <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
+        <link rel="preload" href={koreanFont} as="font" type="font/woff2" crossorigin />
+        <style is:inline set:html={koreanFontFace}></style>
+
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content={url} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={socialDescription} />
+        {
+            image && (
+                <>
+                    <meta property="og:image" content={image} />
+                    <meta property="og:image:width" content="1200" />
+                    <meta property="og:image:height" content="630" />
+                    <meta property="og:image:alt" content={shareImage.alt} />
+                    <meta name="twitter:image" content={image} />
+                </>
+            )
+        }
+        <meta property="og:site_name" content={site.shortName} />
+        <meta property="og:locale" content="en_CA" />
+        <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={socialDescription} />
+
+        <slot name="head" />
+
+        {/* Google Analytics, on the real site only */}
+        <script is:inline>
+            if (location.hostname === 'lowerwater.ca' && !window.dataLayer) {
+                window.dataLayer = [];
+                window.gtag = function () { dataLayer.push(arguments); };
+                window.gtag('js', new Date());
+                window.gtag('config', 'G-2G0Q7M207Q');
+                const tag = document.createElement('script');
+                tag.async = true;
+                tag.src = 'https://www.googletagmanager.com/gtag/js?id=G-2G0Q7M207Q';
+                document.head.append(tag);
+            }
+        </script>
+        <ClientRouter />
+    </head>
+    <body>
+        <a href={`#${skipTo}`} class="skip-link">Skip to main content</a>
+        <Navbar home={home} />
+        <slot />
+        <footer class="footer">
+            <div class="container">
+                <p>Copyright &copy; 2026 Lower Water Investments Inc. All rights reserved.</p>
+            </div>
+        </footer>
+        <script>
+            import '../scripts/site';
+        </script>
+    </body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "lowerwater",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev --port 5173",
+    "build": "astro check && astro build",
+    "preview": "astro preview --port 5173"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "astro": "^7.5.3",
+    "pretendard": "^1.3.9",
+    "sharp": "^0.35.6",
+    "subset-font": "^2.10.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^24.19.5",
+    "typescript": "^6.0.3"
+  }
+}

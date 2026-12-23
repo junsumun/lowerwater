@@ -1,0 +1,57 @@
+---
+import { Image } from 'astro:assets';
+import type { Photo } from '../data/properties';
+
+interface Props {
+    photos: Photo[];
+}
+
+const { photos } = Astro.props;
+const many = photos.length > 1;
+---
+
+<div class="property-slider-container">
+    <div class="property-slider">
+        <div class="property-slides">
+            {
+                photos.map((photo, index) => (
+                    <Image
+                        src={photo.src}
+                        alt={photo.alt}
+                        class="property-slide-image"
+                        widths={[480, 800, 1120, 1600, 2240].filter(width => width <= photo.src.width).concat(photo.src.width)}
+                        sizes="(max-width: 1264px) 90vw, 1120px"
+                        quality="high"
+                        loading={index === 0 ? 'eager' : 'lazy'}
+                        fetchpriority={index === 0 ? 'high' : undefined}
+                    />
+                ))
+            }
+        </div>
+        {
+            many && (
+                <>
+                    <button class="property-slider-btn property-slider-prev" aria-label="Previous image" hidden>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M15 18l-6-6 6-6" />
+                        </svg>
+                    </button>
+                    <button class="property-slider-btn property-slider-next" aria-label="Next image">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 18l6-6-6-6" />
+                        </svg>
+                    </button>
+                    <div class="property-slider-dots">
+                        {photos.map((_, index) => (
+                            <button
+                                class:list={['property-slider-dot', { active: index === 0 }]}
+                                aria-label={`Go to photo ${index + 1} of ${photos.length}`}
+                                aria-current={index === 0 ? 'true' : undefined}
+                            />
+                        ))}
+                    </div>
+                </>
+            )
+        }
+    </div>
+</div>
