@@ -23,6 +23,10 @@ html {
     --space-7: 48px;
     --space-8: 64px;
 
+    /* Motion: one curve everywhere; the hero is slower than the rest */
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --reveal-duration: 0.7s;
+
     /* Layout spacing: scales with the viewport */
     --nav-offset: 64px;
     --page-gutter: clamp(24px, 5vw, 72px);
@@ -108,11 +112,8 @@ body {
 
 .hamburger {
     display: none;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    width: 24px;
-    height: 24px;
+    width: 44px;
+    height: 44px;
     background: transparent;
     border: none;
     cursor: pointer;
@@ -121,40 +122,31 @@ body {
     position: relative;
 }
 
+/* Two hairlines, flush with the page's right edge; they cross into an X */
 .hamburger-line {
-    width: 24px;
-    height: 2px;
-    background-color: var(--black);
-    transition: all 0.3s ease;
-    transform-origin: center;
-    display: block;
     position: absolute;
+    top: 50%;
+    right: 0;
+    width: 22px;
+    height: 1px;
+    background-color: var(--black);
+    opacity: 0.7;
+    transition: transform 0.4s var(--ease-out);
 }
 
 .hamburger-line:nth-child(1) {
-    top: 6px;
+    transform: translateY(-4px);
 }
 
 .hamburger-line:nth-child(2) {
-    top: 11px;
-}
-
-.hamburger-line:nth-child(3) {
-    top: 16px;
+    transform: translateY(4px);
 }
 
 .hamburger[aria-expanded="true"] .hamburger-line:nth-child(1) {
-    top: 11px;
     transform: rotate(45deg);
 }
 
 .hamburger[aria-expanded="true"] .hamburger-line:nth-child(2) {
-    opacity: 0;
-    transform: scaleX(0);
-}
-
-.hamburger[aria-expanded="true"] .hamburger-line:nth-child(3) {
-    top: 11px;
     transform: rotate(-45deg);
 }
 
@@ -193,6 +185,17 @@ body {
     outline: 2px solid var(--black);
     outline-offset: 4px;
     border-radius: 2px;
+}
+
+/* Current section: stays at full strength while the other links step back */
+.nav-menu:has([aria-current]) a:not([aria-current]):not(:hover),
+.mobile-nav-menu:has([aria-current]) a:not([aria-current]):not(:hover) {
+    opacity: 0.6;
+}
+
+.nav-menu:has([aria-current]) a:hover,
+.mobile-nav-menu:has([aria-current]) a:hover {
+    opacity: 1;
 }
 
 /* Mobile Menu Overlay */
@@ -246,7 +249,6 @@ body {
     outline-offset: -2px;
     border-radius: 2px;
 }
-
 
 /* Hero Section */
 .hero {
@@ -321,13 +323,112 @@ body {
 }
 
 .hero-subtitle {
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 300;
     color: var(--black);
     max-width: 640px;
     text-wrap: pretty;
     margin-bottom: var(--space-6);
     line-height: 1.7;
+}
+
+/* Both languages share one grid cell, so the block is always as tall as the
+   longer message and the en / ko toggle below it never moves */
+.hero-message {
+    display: grid;
+}
+
+.lang-content {
+    grid-area: 1 / 1;
+    opacity: 0;
+    visibility: hidden;
+}
+
+.lang-content.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Hero entrance: each line rises gently into place, one after another */
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+}
+
+@keyframes fade {
+    from {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .hero-title,
+    .hero-meaning,
+    .hero-message,
+    .language-toggle {
+        animation: rise 1s var(--ease-out) backwards;
+    }
+
+    .hero-title {
+        animation-delay: 0.1s;
+    }
+
+    .hero-pronunciation {
+        animation: fade 0.9s ease-out 0.5s backwards;
+    }
+
+    .hero-meaning {
+        animation-delay: 0.7s;
+    }
+
+    .hero-message {
+        animation-delay: 1s;
+    }
+
+    .language-toggle {
+        animation-delay: 1.3s;
+    }
+
+    /* Switching language: the old message fades out, then the new one rises in */
+    .lang-content {
+        transform: translateY(8px);
+        transition: opacity 0.25s ease-out, transform 0s 0.25s, visibility 0s 0.25s;
+    }
+
+    .lang-content.active {
+        transform: none;
+        transition: opacity 0.6s ease-out 0.2s, transform 0.7s var(--ease-out) 0.2s, visibility 0s 0.2s;
+    }
+}
+
+/* Scroll reveal: script.js adds .reveal, then .is-visible on first view.
+   Without JavaScript, or with reduced motion, everything is simply visible. */
+@media screen and (prefers-reduced-motion: no-preference) {
+    .reveal {
+        opacity: 0;
+    }
+
+    .reveal.is-visible {
+        opacity: 1;
+        animation: rise var(--reveal-duration) var(--ease-out) var(--reveal-delay, 0s) backwards;
+    }
+
+    /* Property pages open like the hero: address, place, then the photo */
+    .property-title,
+    .property-subtitle,
+    .property-slider-container {
+        animation: rise 1s var(--ease-out) 0.1s backwards;
+    }
+
+    .property-subtitle {
+        animation-delay: 0.4s;
+    }
+
+    .property-slider-container {
+        animation-delay: 0.6s;
+    }
 }
 
 /* Section Styles */
@@ -350,9 +451,9 @@ section {
 }
 
 .team-members {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-7) var(--column-gap);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-8) var(--column-gap);
 }
 
 .team-member {
@@ -362,8 +463,7 @@ section {
 }
 
 .team-member-photo {
-    width: 360px;
-    max-width: 100%;
+    width: 100%;
     height: auto;
     aspect-ratio: 1 / 1;
     object-fit: cover;
@@ -398,7 +498,7 @@ section {
 
 .portfolio-properties {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-8) var(--column-gap);
     margin: 0;
 }
@@ -430,11 +530,13 @@ section {
     object-fit: cover;
     display: block;
     border-radius: 5px;
-    transition: opacity 0.3s ease;
+    transition: transform 0.6s var(--ease-out);
 }
 
-.portfolio-photo:hover {
-    opacity: 0.95;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .portfolio-property-link:hover .portfolio-photo {
+        transform: scale(1.02);
+    }
 }
 
 .property-info {
@@ -444,18 +546,9 @@ section {
 }
 
 .property-info .property-address {
-    font-size: 12px;
-    font-weight: 400;
-    margin: 0;
-}
-
-.property-location {
     font-size: 14px;
     font-weight: 400;
-    color: var(--black);
-    opacity: 0.7;
     margin: 0;
-    letter-spacing: 0.5px;
 }
 
 .property-tenants {
@@ -615,7 +708,7 @@ section {
 }
 
 .contact-info p {
-    font-size: 12px;
+    font-size: 14px;
     margin-bottom: var(--space-1);
 }
 
@@ -654,7 +747,7 @@ section {
     text-decoration: none;
     font-size: 14px;
     font-weight: 400;
-    margin-bottom: var(--space-6);
+    margin-bottom: clamp(40px, 6vw, 88px);
     transition: opacity 0.3s ease;
     letter-spacing: 0.3px;
 }
@@ -669,12 +762,43 @@ section {
     border-radius: 2px;
 }
 
-/* Property Content Wrapper */
-.property-content-wrapper {
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: clamp(40px, 5vw, 80px);
-    align-items: start;
+/* Property header: set like the hero, and opens Google Maps */
+.property-map-link {
+    display: block;
+    width: fit-content;
+    margin-bottom: clamp(32px, 4vw, 56px);
+    color: inherit;
+    text-decoration: none;
+    transition: opacity 0.3s ease;
+}
+
+.property-map-link:hover {
+    opacity: 0.6;
+}
+
+.property-map-link:focus-visible {
+    outline: 2px solid var(--black);
+    outline-offset: 4px;
+    border-radius: 2px;
+}
+
+.property-title {
+    font-size: 32px;
+    font-weight: 300;
+    letter-spacing: -1px;
+    line-height: 1.2;
+    margin-bottom: var(--space-3);
+}
+
+.property-subtitle {
+    font-size: 18px;
+    font-weight: 400;
+    letter-spacing: 1px;
+}
+
+.property-map-arrow {
+    margin-left: 2px;
+    opacity: 0.6;
 }
 
 /* Property Slider */
@@ -685,7 +809,7 @@ section {
 .property-slider {
     position: relative;
     width: 100%;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 3 / 2;
     overflow: hidden;
     border-radius: 5px;
     outline: none;
@@ -696,27 +820,32 @@ section {
     outline-offset: 2px;
 }
 
+/* Swipeable track: native scrolling follows the finger, snap stops on each photo */
 .property-slides {
-    position: relative;
+    display: flex;
     width: 100%;
     height: 100%;
-    min-height: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+}
+
+.property-slides::-webkit-scrollbar {
+    display: none;
 }
 
 .property-slide-image {
-    position: absolute;
-    top: 0;
-    left: 0;
+    flex: 0 0 100%;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    opacity: 0;
-    transition: opacity 0.4s ease;
     display: block;
-}
-
-.property-slide-image.active {
-    opacity: 1;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    -webkit-user-drag: none;
+    user-select: none;
 }
 
 .property-slider-btn {
@@ -725,10 +854,10 @@ section {
     transform: translateY(-50%);
     background: rgba(255, 255, 255, 0.9);
     border: 1px solid rgba(24, 21, 21, 0.2);
-    width: 24px;
-    height: 24px;
-    min-width: 24px;
-    min-height: 24px;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -771,6 +900,13 @@ section {
     right: 16px;
 }
 
+/* Touch screens swipe, so the arrows step aside */
+@media (hover: none) and (pointer: coarse) {
+    .property-slider-btn {
+        visibility: hidden;
+    }
+}
+
 .property-slider-dots {
     position: absolute;
     bottom: 20px;
@@ -808,124 +944,119 @@ section {
     outline-offset: 2px;
 }
 
-/* Property Detail Info */
-.property-detail-info {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
+/* Property facts: one quiet row under the photo */
+.property-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6) var(--column-gap);
+    margin-top: var(--space-6);
 }
 
-.property-detail-info .property-address {
-    text-transform: uppercase;
-    font-size: 24px;
-    font-weight: 500;
-    margin: 0 0 var(--space-2) 0;
-    line-height: 1.2;
-    letter-spacing: 1px;
-}
-
-.property-location {
-    font-size: 14px;
+.property-fact dt,
+.property-tenant-heading {
+    margin-bottom: var(--space-1);
     font-weight: 400;
-    opacity: 1;
-    margin: 0 0 16px 0;
-    line-height: 1.5;
-}
-
-.property-detail-info .property-location {
-    margin-bottom: var(--space-6);
-}
-
-.property-detail-info .property-detail-facts {
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-}
-
-.property-detail-info .property-fact {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--black);
-    margin: 0;
-    line-height: 1.5;
+    font-size: 12px;
     letter-spacing: 0.2px;
     opacity: 0.7;
 }
 
-.property-detail-info .property-fact-value {
-    font-weight: 300;
-}
-
-.property-description {
+.property-fact dd {
     font-size: 14px;
-    font-weight: 400;
-    color: var(--black);
-    margin: 0 0 32px 0;
-    line-height: 1.6;
-    letter-spacing: 0.2px;
+    line-height: 1.7;
 }
 
-.property-detail-info .property-tenants-title {
-    font-size: 16px;
-    font-weight: 500;
-    color: var(--black);
-    margin: var(--space-7) 0 var(--space-4) 0;
-    letter-spacing: 0.2px;
-    line-height: 1.5;
+/* Tenants: ruled cells on the same three columns, however many there are */
+.property-tenant-section {
+    margin-top: var(--space-7);
 }
 
-.property-detail-info .property-tenants {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    margin-top: 0;
-    padding-top: var(--space-4);
+.property-tenant-heading {
+    margin-bottom: var(--space-3);
+}
+
+.property-tenant-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 var(--column-gap);
+    list-style: none;
+}
+
+.property-tenant-list li {
+    padding: var(--space-3) 0;
     border-top: 1px solid rgba(24, 21, 21, 0.1);
+    font-size: 14px;
 }
 
-.property-detail-info .property-tenant {
+.property-tenant-link {
     display: flex;
-    align-items: center;
-}
-
-.property-detail-info .property-tenant-link {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin: calc(-1 * var(--space-3)) 0;
+    padding: var(--space-3) 0;
     color: var(--black);
+    text-decoration: none;
     transition: opacity 0.3s ease;
 }
 
-.property-detail-info .property-tenant-link:hover {
+.property-tenant-link:hover {
     opacity: 0.6;
 }
 
-.property-detail-info .property-tenant-link:focus-visible {
+.property-tenant-link:focus-visible {
+    outline: 2px solid var(--black);
+    outline-offset: -2px;
+    border-radius: 2px;
+}
+
+.property-tenant-arrow {
+    opacity: 0.6;
+}
+
+/* Next property: a quiet full-width row that leads on to the next building */
+.next-property {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    row-gap: var(--space-1);
+    margin-top: var(--section-space);
+    padding-top: var(--space-5);
+    border-top: 1px solid rgba(24, 21, 21, 0.1);
+    color: var(--black);
+    text-decoration: none;
+}
+
+.next-property-label {
+    grid-column: 1 / -1;
+    font-size: 12px;
+    letter-spacing: 0.2px;
+    opacity: 0.7;
+}
+
+.next-property-address {
+    font-size: 20px;
+    font-weight: 400;
+    letter-spacing: -0.5px;
+    line-height: 1.4;
+}
+
+.next-property-arrow {
+    font-size: 20px;
+    font-weight: 300;
+    line-height: 1.4;
+    transition: transform 0.6s var(--ease-out);
+}
+
+.next-property:focus-visible {
     outline: 2px solid var(--black);
     outline-offset: 4px;
     border-radius: 2px;
 }
 
-.property-detail-info .property-tenant-name {
-    font-size: 14px;
-    font-weight: 500;
-    letter-spacing: 1px;
-    opacity: 0.7;
-    line-height: 1.5;
-}
-
-.property-detail-info .property-tenant-icon {
-    width: 16px;
-    height: 16px;
-    flex-shrink: 0;
-    opacity: 0.7;
-    transition: opacity 0.3s ease;
-}
-
-.property-detail-info .property-tenant-link:hover .property-tenant-icon {
-    opacity: 1;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .next-property:hover .next-property-arrow {
+        transform: translateX(6px);
+    }
 }
 
 /* Footer */
@@ -942,6 +1073,34 @@ section {
 }
 
 /* Responsive Design */
+@media (max-width: 1023px) {
+    .team-members,
+    .portfolio-properties {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .property-subtitle {
+        font-size: 14px;
+    }
+
+    .property-facts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        row-gap: var(--space-5);
+    }
+
+    .property-tenant-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .team-members,
+    .portfolio-properties {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-7);
+    }
+}
+
 @media (max-width: 768px) {
     :root {
         --nav-offset: 56px;
@@ -952,7 +1111,7 @@ section {
     }
 
     .hamburger {
-        display: flex;
+        display: block;
     }
 
     .nav-menu {
@@ -975,10 +1134,6 @@ section {
         font-size: 16px;
     }
 
-    .hero-subtitle {
-        font-size: 18px;
-    }
-
     .section-title {
         font-size: 20px;
         font-weight: 400;
@@ -986,20 +1141,6 @@ section {
 
     .property-detail {
         padding-top: var(--space-6);
-    }
-
-    .back-link {
-        margin-bottom: var(--space-5);
-    }
-
-    .portfolio-properties {
-        grid-template-columns: minmax(0, 1fr);
-        gap: var(--space-7);
-    }
-
-    .property-info .property-address {
-        font-size: 12px;
-        font-weight: 400;
     }
 
     .property-tenants {
@@ -1020,47 +1161,9 @@ section {
         min-height: 40px;
     }
 
-    .property-content-wrapper {
-        grid-template-columns: minmax(0, 1fr);
-        gap: var(--space-6);
-    }
-
-    .property-slider {
-        width: 100%;
-        aspect-ratio: 4 / 3;
-        min-height: 0;
-    }
-
-    .property-detail-info .property-address {
-        text-transform: uppercase;
-        font-size: 24px;
-        font-weight: 500;
-        margin: 0 0 8px 0;
-        line-height: 1.2;
-        letter-spacing: 1px;
-    }
-
-    .property-location {
-        font-size: 13px;
-        margin-bottom: 12px;
-    }
-
     .property-description {
         font-size: 13px;
         margin-bottom: 24px;
-    }
-
-    .property-detail-info .property-tenants-title {
-        font-size: 15px;
-    }
-
-    .property-detail-info .property-tenant-name {
-        font-size: 13px;
-    }
-
-    .property-detail-info .property-tenant-icon {
-        width: 14px;
-        height: 14px;
     }
 
     .property-slider-btn {
@@ -1111,21 +1214,5 @@ section {
         font-size: 14px;
     }
 
-    .hero-subtitle {
-        font-size: 16px;
-    }
-
-    .property-info .property-address {
-        font-size: 12px;
-        font-weight: 400;
-    }
-    .property-detail-info .property-address {
-        text-transform: uppercase;
-        font-size: 24px;
-        font-weight: 500;
-        margin: 0 0 8px 0;
-        line-height: 1.2;
-        letter-spacing: 1px;
-    }
 }
 
